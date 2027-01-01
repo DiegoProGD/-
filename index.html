@@ -2,389 +2,1232 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EverWonder Auto Studio</title>
+
 <style>
-:root{color-scheme:dark;--bg:#101827;--panel:#1c2940;--line:#35445c;--text:#f2f6ff;--muted:#afbdd3;--accent:#78a8ff;--good:#79e1ac;--bad:#ff9c9c}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Arial,sans-serif;line-height:1.5}
-header{background:#243856;padding:22px;text-align:center;border-bottom:3px solid var(--accent)}
-header h1{margin:0;font-size:clamp(1.5rem,4vw,2.5rem)}
-header p{margin:5px 0;color:#dce7fa}
-main{max-width:1160px;margin:auto;padding:22px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:20px}
-h2{margin:0 0 15px;font-size:1.25rem}
-label{display:block;font-weight:650;margin-bottom:7px}
-input[type=file],textarea,input[type=number]{width:100%;background:#101a2b;border:1px solid #53637b;border-radius:8px;color:white;padding:12px;font:inherit}
-textarea{min-height:170px;resize:vertical}
-button{border:0;background:var(--accent);color:#0b1930;padding:12px 20px;border-radius:8px;font-weight:750;cursor:pointer;font:inherit;font-weight:750}
-button:disabled{opacity:.4;cursor:not-allowed}
-button.secondary{background:#394e70;color:white}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
-small,.hint{color:var(--muted)}
-.status{padding:12px;background:#142137;border-radius:8px;margin-top:15px;white-space:pre-wrap}
-.good{color:var(--good)}.bad{color:var(--bad)}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,360px);gap:20px}
-.preview{display:flex;flex-direction:column;align-items:center;gap:12px}
-canvas{width:min(100%,270px);aspect-ratio:9/16;background:#777;border:2px solid #566984;border-radius:8px}
-audio{width:100%;margin-top:12px}
-.segment{display:grid;grid-template-columns:64px minmax(0,1fr) 110px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.segment img{width:60px;height:60px;object-fit:contain;background:#657080;border-radius:6px}
-.segment strong{display:block;overflow-wrap:anywhere}
-.segment small{display:block}
-.segment input{padding:8px}
-#segments{max-height:440px;overflow:auto}
-#missingList{padding-left:20px;overflow-wrap:anywhere}
-progress{width:100%;height:15px;margin-top:12px}
-@media(max-width:720px){.layout{grid-template-columns:1fr}.segment{grid-template-columns:48px minmax(0,1fr) 85px}.segment img{width:46px;height:46px}.card{padding:15px}main{padding:12px}}
+:root {
+    color-scheme: dark;
+    --bg: #101827;
+    --panel: #1c2940;
+    --line: #35445c;
+    --text: #f2f6ff;
+    --muted: #afbdd3;
+    --accent: #78a8ff;
+    --good: #79e1ac;
+    --bad: #ff9c9c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+}
+
+header {
+    background: #243856;
+    padding: 25px;
+    text-align: center;
+    border-bottom: 3px solid var(--accent);
+}
+
+header h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+header p {
+    margin: 5px 0;
+    color: #dce7fa;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 1.3rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input[type="file"],
+textarea,
+input[type="number"],
+input[type="range"] {
+    width: 100%;
+}
+
+input[type="file"],
+textarea,
+input[type="number"] {
+    background: #101a2b;
+    border: 1px solid #53637b;
+    border-radius: 8px;
+    color: white;
+    padding: 12px;
+    font: inherit;
+}
+
+textarea {
+    min-height: 170px;
+    resize: vertical;
+}
+
+button {
+    border: none;
+    background: var(--accent);
+    color: #0b1930;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+button.secondary {
+    background: #394e70;
+    color: white;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 2px;
+}
+
+.row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 14px;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.status {
+    padding: 12px;
+    background: #142137;
+    border-radius: 8px;
+    margin-top: 15px;
+    white-space: pre-wrap;
+}
+
+.good {
+    color: var(--good);
+}
+
+.bad {
+    color: var(--bad);
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 360px);
+    gap: 20px;
+}
+
+.preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+canvas {
+    width: min(100%, 270px);
+    aspect-ratio: 9 / 16;
+    background: #747474;
+    border: 2px solid #566984;
+    border-radius: 8px;
+}
+
+audio {
+    width: 100%;
+    margin-top: 12px;
+}
+
+.segment {
+    display: grid;
+    grid-template-columns: 75px minmax(0, 1fr);
+    gap: 15px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.segment img {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    background: #657080;
+    border-radius: 6px;
+}
+
+.segment strong {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.segment small {
+    display: block;
+    color: var(--muted);
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.control label {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.control input {
+    margin-top: 5px;
+}
+
+#segments {
+    max-height: 550px;
+    overflow-y: auto;
+}
+
+#missingList {
+    overflow-wrap: anywhere;
+}
+
+progress {
+    width: 100%;
+    height: 15px;
+    margin-top: 12px;
+}
+
+#download {
+    display: inline-block;
+    margin-top: 15px;
+    color: var(--good);
+    font-weight: bold;
+}
+
+#download[hidden] {
+    display: none;
+}
+
+@media (max-width: 720px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    main {
+        padding: 12px;
+    }
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>EverWonder Auto Studio 🎬</h1>
-<p>From words to videos, automatically.</p>
+    <h1>EverWonder Auto Studio 🎬</h1>
+    <p>Turn your script and drawings into a video.</p>
 </header>
+
 <main>
+
 <section class="card">
-<h2>1. Add your narration</h2>
-<label for="audioFile">TTS audio file</label>
-<input id="audioFile" type="file" accept="audio/*">
-<audio id="audio" controls preload="metadata"></audio>
-<p class="hint">Use your completed narration, including the final punchline.</p>
+    <h2>1. Upload Narration</h2>
+
+    <label for="audioFile">TTS Audio</label>
+    <input id="audioFile" type="file" accept="audio/*">
+
+    <audio id="audio" controls preload="metadata"></audio>
 </section>
 
 <section class="card">
-<h2>2. Paste your script</h2>
-<label for="script">Video script</label>
-<textarea id="script" placeholder="Ever wonder why snakes stick their tongues out?"></textarea>
+    <h2>2. Paste Script</h2>
+
+    <label for="script">Video Script</label>
+
+    <textarea id="script"
+    placeholder="Ever wonder why snakes stick their tongues out?"></textarea>
 </section>
 
 <section class="card">
-<h2>3. Select your drawings</h2>
-<label for="folder">Choose the everwonderyay folder</label>
-<input id="folder" type="file" webkitdirectory directory multiple accept="image/*">
-<p class="hint">Supported: PNG, JPG, JPEG, WebP, GIF (first frame). File names can be words or phrases, such as "ever wonder.png" or "snakes.png".</p>
-<p id="folderStatus" class="status">No folder selected.</p>
-<div class="row">
-<button id="analyze" type="button">🔍 Analyze Script</button>
-<button id="reset" class="secondary" type="button">Clear Results</button>
-</div>
+    <h2>3. Select Images</h2>
+
+    <label for="folder">Select your everwonderyay folder</label>
+
+    <input id="folder"
+    type="file"
+    webkitdirectory
+    directory
+    multiple
+    accept="image/*">
+
+    <p class="hint">
+        Images can have different dimensions.
+        The editor will automatically fit them into the video.
+    </p>
+
+    <div id="folderStatus" class="status">
+        No folder selected.
+    </div>
+
+    <div class="row">
+        <button id="analyze" type="button">Analyze Script</button>
+        <button id="reset" class="secondary" type="button">
+            Clear Results
+        </button>
+    </div>
 </section>
 
-<section class="card" id="report">
-<h2>4. Image matching report</h2>
-<div id="reportStatus" class="status" aria-live="polite">Waiting for analysis.</div>
-<h3>Missing images</h3>
-<ul id="missingList"><li>None checked yet.</li></ul>
-<p class="hint">Draw any missing images, add them to your folder, select the folder again, and click Analyze Script.</p>
+<section class="card">
+    <h2>4. Image Matching Report</h2>
+
+    <div id="reportStatus" class="status" aria-live="polite">
+        Waiting for analysis.
+    </div>
+
+    <h3>Missing Images</h3>
+
+    <ul id="missingList">
+        <li>None checked yet.</li>
+    </ul>
 </section>
 
 <div class="layout">
+
 <section class="card">
-<h2>5. Adjust image timing</h2>
-<p class="hint">Each image has an estimated duration. Change the seconds below to fine-tune the timing. Durations are automatically scaled to the full audio length.</p>
-<div id="segments">Analyze your script to see the timeline.</div>
-<p id="durationInfo" class="status">No timeline yet.</p>
+    <h2>5. Image Timeline</h2>
+
+    <p class="hint">
+        Adjust each image's timing, size, and position.
+        Changes appear in the preview.
+    </p>
+
+    <div id="segments">
+        Analyze your script to see the timeline.
+    </div>
+
+    <div id="durationInfo" class="status">
+        No timeline yet.
+    </div>
 </section>
 
 <section class="card preview">
-<h2>6. Preview your Short</h2>
-<canvas id="canvas" width="540" height="960" aria-label="Video preview"></canvas>
-<div class="row">
-<button id="play" type="button" disabled>▶ Preview</button>
-<button id="stop" class="secondary" type="button" disabled>■ Stop</button>
-</div>
-<div id="timeInfo" aria-live="polite">0:00 / 0:00</div>
+    <h2>6. Video Preview</h2>
+
+    <canvas id="canvas" width="540" height="960"></canvas>
+
+    <div class="row">
+        <button id="play" disabled>▶ Preview</button>
+        <button id="stop" class="secondary" disabled>■ Stop</button>
+    </div>
+
+    <div id="timeInfo">0:00 / 0:00</div>
 </section>
+
 </div>
 
 <section class="card">
-<h2>7. Generate your video</h2>
-<p class="hint">Export a vertical 9:16 WebM video containing the images and TTS audio. Keep this tab open while recording. The export runs in real time.</p>
-<button id="export" type="button" disabled>🎬 Generate Video</button>
-<progress id="progress" max="100" value="0"></progress>
-<div id="exportStatus" class="status" aria-live="polite">Ready when all images are found.</div>
-<a id="download" hidden>Download your video</a>
-</section>
-</main>
-<script>
-(()=>{
-"use strict";
-const $=id=>document.getElementById(id);
-const audio=$("audio"),canvas=$("canvas"),ctx=canvas.getContext("2d");
-const imageMap=new Map();
-let segments=[],missing=[],audioURL=null,exportURL=null;
-let playing=false,recording=false,frameId=null,recorder=null;
-let audioContext=null,audioSource=null,audioDestination=null;
-let previewTime=0,objectURLs=[];
-const W=canvas.width,H=canvas.height;
+    <h2>7. Export Video</h2>
 
-function normalize(s){
- return s.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+    <p class="hint">
+        Export your video as a vertical WebM file with narration.
+        Keep this browser tab open during export.
+    </p>
+
+    <button id="export" disabled>
+        🎬 Generate Video
+    </button>
+
+    <progress id="progress" max="100" value="0"></progress>
+
+    <div id="exportStatus" class="status">
+        Ready when all images are found.
+    </div>
+
+    <a id="download" hidden>Download Video</a>
+</section>
+
+</main>
+
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const audio = $("audio");
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+
+const W = canvas.width;
+const H = canvas.height;
+
+const imageMap = new Map();
+
+let segments = [];
+let missing = [];
+
+let audioURL = null;
+let exportURL = null;
+
+let objectURLs = [];
+
+let playing = false;
+let recording = false;
+
+let frameId = null;
+let recorder = null;
+
+let audioContext = null;
+let audioSource = null;
+let audioDestination = null;
+
+function normalize(text) {
+    return text
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim()
+        .replace(/\s+/g, " ");
 }
-function wordsFromScript(text){
- return (text.match(/[a-z0-9]+(?:['’][a-z0-9]+)*/gi)||[]).map(normalize).filter(Boolean);
+
+function wordsFromScript(text) {
+    return (
+        text.match(/[a-z0-9]+(?:['’][a-z0-9]+)*/gi) || []
+    ).map(normalize).filter(Boolean);
 }
-function setStatus(id,text,cls=""){
- const el=$(id);el.textContent=text;el.className="status "+cls;
+
+function audioDuration() {
+    return Number.isFinite(audio.duration)
+        ? audio.duration
+        : 0;
 }
-function formatTime(t){
- if(!Number.isFinite(t))return "0:00";
- return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+
+function formatTime(time) {
+    if (!Number.isFinite(time)) return "0:00";
+
+    return Math.floor(time / 60) + ":" +
+        String(Math.floor(time % 60)).padStart(2, "0");
 }
-function audioDuration(){return Number.isFinite(audio.duration)?audio.duration:0}
-function cleanupImages(){
- objectURLs.forEach(URL.revokeObjectURL);
- objectURLs=[];imageMap.clear();
+
+function setStatus(id, text, cls = "") {
+    const element = $(id);
+
+    element.textContent = text;
+    element.className = "status " + cls;
 }
-function clearResults(){
- if(recording)return;
- stopPreview();
- segments=[];missing=[];
- $("segments").replaceChildren();
- $("missingList").replaceChildren();
- setStatus("reportStatus","Waiting for analysis.");
- setStatus("durationInfo","No timeline yet.");
- $("play").disabled=true;$("export").disabled=true;
- drawPlaceholder();
+
+function cleanupImages() {
+    objectURLs.forEach(URL.revokeObjectURL);
+
+    objectURLs = [];
+    imageMap.clear();
 }
-function drawPlaceholder(){
- ctx.fillStyle="#777";ctx.fillRect(0,0,W,H);
- ctx.fillStyle="white";ctx.textAlign="center";ctx.font="bold 42px Arial";
- ctx.fillText("EverWonder",W/2,H/2-20);
- ctx.font="24px Arial";ctx.fillText("Auto Studio",W/2,H/2+28);
+
+function drawPlaceholder() {
+    ctx.fillStyle = "#747474";
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+
+    ctx.font = "bold 42px Arial";
+    ctx.fillText("EverWonder", W / 2, H / 2 - 20);
+
+    ctx.font = "24px Arial";
+    ctx.fillText("Auto Studio", W / 2, H / 2 + 28);
 }
+
+function segmentAt(time) {
+    return segments.find(
+        segment =>
+            time >= segment.start &&
+            time < segment.end
+    ) || segments[segments.length - 1];
+}
+
+/*
+ AUTOMATIC IMAGE FITTING
+
+ Images are resized while preserving their aspect ratio.
+
+ Each segment also has its own:
+ - scale
+ - x position
+ - y position
+*/
+
+function drawAt(time) {
+    ctx.fillStyle = "#747474";
+    ctx.fillRect(0, 0, W, H);
+
+    const segment = segmentAt(time);
+
+    if (!segment) {
+        drawPlaceholder();
+        return;
+    }
+
+    const img = segment.image;
+
+    const originalWidth = img.naturalWidth;
+    const originalHeight = img.naturalHeight;
+
+    if (!originalWidth || !originalHeight) return;
+
+    // Maximum space for the image
+    const maxWidth = W * 0.80;
+    const maxHeight = H * 0.75;
+
+    // Preserve original aspect ratio
+    const fitScale = Math.min(
+        maxWidth / originalWidth,
+        maxHeight / originalHeight
+    );
+
+    // User-adjustable scale
+    const finalScale = fitScale * segment.scale;
+
+    const newWidth = originalWidth * finalScale;
+    const newHeight = originalHeight * finalScale;
+
+    // Center image and apply position offsets
+    const x =
+        (W - newWidth) / 2 +
+        segment.x * W / 100;
+
+    const y =
+        (H - newHeight) / 2 +
+        segment.y * H / 100;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    ctx.drawImage(
+        img,
+        x,
+        y,
+        newWidth,
+        newHeight
+    );
+}
+
+function updateClock() {
+    $("timeInfo").textContent =
+        formatTime(audio.currentTime) +
+        " / " +
+        formatTime(audioDuration());
+}
+
+function stopPreview() {
+    playing = false;
+
+    if (frameId !== null) {
+        cancelAnimationFrame(frameId);
+    }
+
+    frameId = null;
+
+    audio.pause();
+    audio.currentTime = 0;
+
+    $("stop").disabled = true;
+
+    if (segments.length) {
+        drawAt(0);
+    } else {
+        drawPlaceholder();
+    }
+
+    updateClock();
+}
+
+function clearResults() {
+    if (recording) return;
+
+    stopPreview();
+
+    segments = [];
+    missing = [];
+
+    $("segments").replaceChildren();
+    $("missingList").replaceChildren();
+
+    setStatus("reportStatus", "Waiting for analysis.");
+    setStatus("durationInfo", "No timeline yet.");
+
+    $("play").disabled = true;
+    $("export").disabled = true;
+
+    drawPlaceholder();
+}
+
 drawPlaceholder();
 
-$("folder").addEventListener("change",async e=>{
- if(recording)return;
- cleanupImages();clearResults();
- const files=[...e.target.files].filter(f=>f.type.startsWith("image/"));
- for(const file of files){
-  const key=normalize(file.name.replace(/\.[^.]+$/,""));
-  if(!key||imageMap.has(key))continue;
-  const url=URL.createObjectURL(file);objectURLs.push(url);
-  const img=new Image();
-  try{
-   await new Promise((resolve,reject)=>{
-    img.onload=resolve;img.onerror=reject;img.src=url;
-   });
-   imageMap.set(key,{file,img,url});
-  }catch(err){console.warn("Could not load image",file.name)}
- }
- setStatus("folderStatus",imageMap.size+" image files loaded.");
-});
-$("audioFile").addEventListener("change",()=>{
- if(recording)return;
- stopPreview();clearResults();
- if(audioURL)URL.revokeObjectURL(audioURL);
- const file=$("audioFile").files[0];
- audioURL=file?URL.createObjectURL(file):null;
- audio.src=audioURL||"";
- audio.load();
-});
-$("reset").addEventListener("click",clearResults);
-$("analyze").addEventListener("click",analyze);
-audio.addEventListener("loadedmetadata",()=>{
- if(segments.length){updateTimeline();renderTimeline()}
-});
-function analyze(){
- if(recording)return;
- stopPreview();
- const words=wordsFromScript($("script").value);
- const duration=audioDuration();
- if(!words.length){setStatus("reportStatus","Please enter a script.","bad");return}
- if(!duration){setStatus("reportStatus","Upload a valid audio file and wait for it to load.","bad");return}
- if(!imageMap.size){setStatus("reportStatus","Select your image folder first.","bad");return}
- segments=[];missing=[];
- for(let i=0;i<words.length;){
-  let match=null,length=0;
-  for(let n=Math.min(8,words.length-i);n>=1;n--){
-   const key=words.slice(i,i+n).join(" ");
-   if(imageMap.has(key)){match=imageMap.get(key);length=n;break}
-  }
-  if(match){
-   segments.push({text:words.slice(i,i+length).join(" "),image:match.img,
-    weight:length,duration:length,start:0,end:0});
-   i+=length;
-  }else{
-   missing.push(words[i]);i++;
-  }
- }
- const unique=[...new Set(missing)];
- $("missingList").replaceChildren();
- if(unique.length){
-  unique.forEach(word=>{
-   const li=document.createElement("li");
-   li.textContent=word+".png";$("missingList").append(li);
-  });
-  setStatus("reportStatus",unique.length+" unique missing image names. Add these drawings and analyze again.","bad");
- }else{
-  $("missingList").innerHTML="<li>All images found! ✅</li>";
-  setStatus("reportStatus","Success! All "+segments.length+" image segments matched.","good");
- }
- updateTimeline();renderTimeline();
- $("play").disabled=segments.length===0;
- $("export").disabled=unique.length>0||!segments.length;
- drawAt(0);
-}
-function updateTimeline(){
- const total=audioDuration();
- const weight=segments.reduce((sum,s)=>sum+Math.max(.01,s.duration),0);
- let pos=0;
- segments.forEach(s=>{
-  s.start=pos;
-  pos+=total*Math.max(.01,s.duration)/weight;
-  s.end=pos;
- });
- if(segments.length)segments[segments.length-1].end=total;
- const estimated=segments.reduce((sum,s)=>sum+s.duration,0);
- setStatus("durationInfo","Audio: "+total.toFixed(2)+"s | Relative timing units: "+estimated.toFixed(2)+". All segments fill the audio duration.");
-}
-function renderTimeline(){
- const container=$("segments");container.replaceChildren();
- segments.forEach((s,i)=>{
-  const row=document.createElement("div");row.className="segment";
-  const img=document.createElement("img");img.src=s.image.src;img.alt="";
-  const info=document.createElement("div");
-  const name=document.createElement("strong");name.textContent=s.text;
-  const timing=document.createElement("small");
-  timing.textContent=s.start.toFixed(2)+"s – "+s.end.toFixed(2)+"s";
-  info.append(name,timing);
-  const input=document.createElement("input");
-  input.type="number";input.min="0.05";input.max="999";input.step="0.1";
-  input.value=s.duration;input.setAttribute("aria-label","Relative duration for "+s.text);
-  input.addEventListener("change",()=>{
-   const val=Number(input.value);
-   s.duration=Number.isFinite(val)?Math.min(999,Math.max(.05,val)):1;
-   updateTimeline();renderTimeline();drawAt(audio.currentTime||0);
-  });
-  row.append(img,info,input);container.append(row);
- });
-}
-function segmentAt(t){
- return segments.find(s=>t>=s.start&&t<s.end)||segments[segments.length-1];
-}
-function drawAt(t){
- ctx.fillStyle="#747474";ctx.fillRect(0,0,W,H);
- const s=segmentAt(t);
- if(!s){drawPlaceholder();return}
- const img=s.image;
- const scale=Math.min(W/img.naturalWidth,H/img.naturalHeight)*.88;
- const w=img.naturalWidth*scale,h=img.naturalHeight*scale;
- ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
-}
-function updateClock(){
- $("timeInfo").textContent=formatTime(audio.currentTime)+" / "+formatTime(audioDuration());
-}
-function frame(){
- drawAt(audio.currentTime||0);updateClock();
- if(playing||recording)frameId=requestAnimationFrame(frame);
-}
-function stopPreview(){
- playing=false;
- if(frameId!==null)cancelAnimationFrame(frameId);
- frameId=null;
- audio.pause();audio.currentTime=0;
- $("stop").disabled=true;
- if(segments.length)drawAt(0);
- updateClock();
-}
-$("play").addEventListener("click",async()=>{
- if(!segments.length||recording)return;
- stopPreview();playing=true;
- try{
-  await audio.play();
-  $("stop").disabled=false;frame();
- }catch(err){
-  playing=false;setStatus("exportStatus","Audio playback failed: "+err.message,"bad");
- }
-});
-$("stop").addEventListener("click",()=>{
- if(recording&&recorder&&recorder.state==="recording")recorder.stop();
- else stopPreview();
-});
-audio.addEventListener("ended",()=>{
- playing=false;
- if(recording&&recorder&&recorder.state==="recording")recorder.stop();
- else stopPreview();
+/* IMAGE FOLDER */
+
+$("folder").addEventListener("change", async event => {
+    if (recording) return;
+
+    cleanupImages();
+    clearResults();
+
+    const files = [...event.target.files].filter(
+        file => file.type.startsWith("image/")
+    );
+
+    for (const file of files) {
+        const key = normalize(
+            file.name.replace(/\.[^.]+$/, "")
+        );
+
+        if (!key || imageMap.has(key)) continue;
+
+        const url = URL.createObjectURL(file);
+        objectURLs.push(url);
+
+        const img = new Image();
+
+        try {
+            await new Promise((resolve, reject) => {
+                img.onload = resolve;
+                img.onerror = reject;
+                img.src = url;
+            });
+
+            imageMap.set(key, {
+                file,
+                img,
+                url
+            });
+
+        } catch (error) {
+            console.warn("Could not load image:", file.name);
+        }
+    }
+
+    setStatus(
+        "folderStatus",
+        imageMap.size + " images loaded."
+    );
 });
 
-async function ensureAudioGraph(){
- if(audioContext)return;
- audioContext=new (window.AudioContext||window.webkitAudioContext)();
- audioSource=audioContext.createMediaElementSource(audio);
- audioDestination=audioContext.createMediaStreamDestination();
- audioSource.connect(audioDestination);
- audioSource.connect(audioContext.destination);
-}
-$("export").addEventListener("click",async()=>{
- if(recording||missing.length||!segments.length)return;
- if(!window.MediaRecorder||!canvas.captureStream){
-  setStatus("exportStatus","This browser does not support video recording. Try Chrome or Edge.","bad");return;
- }
- const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]
-  .find(type=>MediaRecorder.isTypeSupported(type));
- if(!mime){setStatus("exportStatus","WebM recording is unavailable in this browser.","bad");return}
- try{
-  stopPreview();
-  await ensureAudioGraph();await audioContext.resume();
-  if(exportURL)URL.revokeObjectURL(exportURL);
-  $("download").hidden=true;
-  $("export").disabled=true;$("play").disabled=true;
-  $("progress").value=0;
-  drawAt(0);
-  const videoStream=canvas.captureStream(30);
-  const stream=new MediaStream([
-   ...videoStream.getVideoTracks(),
-   ...audioDestination.stream.getAudioTracks()
-  ]);
-  const chunks=[];
-  recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4000000});
-  recorder.addEventListener("dataavailable",e=>{if(e.data.size)chunks.push(e.data)});
-  recorder.addEventListener("stop",()=>{
-   recording=false;playing=false;
-   if(frameId!==null)cancelAnimationFrame(frameId);
-   frameId=null;audio.pause();
-   videoStream.getTracks().forEach(t=>t.stop());
-   const blob=new Blob(chunks,{type:mime});
-   if(blob.size){
-    exportURL=URL.createObjectURL(blob);
-    const link=$("download");link.href=exportURL;
-    link.download="EverWonder-Short.webm";
-    link.textContent="⬇ Download EverWonder Short";
-    link.hidden=false;link.style.display="inline-block";
-    link.style.marginTop="14px";link.style.color="#79e1ac";
-    setStatus("exportStatus","Video created! Download your WebM file.","good");
-    $("progress").value=100;
-   }else setStatus("exportStatus","No video data was recorded.","bad");
-   $("export").disabled=false;$("play").disabled=false;
-   $("stop").disabled=true;drawAt(0);
-  },{once:true});
-  recorder.addEventListener("error",e=>{
-   setStatus("exportStatus","Recording error: "+(e.error?.message||"Unknown error"),"bad");
-  });
-  audio.currentTime=0;
-  recorder.start(250);
-  recording=true;$("stop").disabled=false;
-  setStatus("exportStatus","Recording video in real time. Keep this tab open.");
-  await audio.play();
-  const progressFrame=()=>{
-   if(!recording)return;
-   $("progress").value=Math.min(99,100*(audio.currentTime/audioDuration()));
-   frameId=requestAnimationFrame(()=>{
-    drawAt(audio.currentTime);updateClock();progressFrame();
-   });
-  };
-  progressFrame();
- }catch(err){
-  if(recorder&&recorder.state==="recording")recorder.stop();
-  else{recording=false;$("export").disabled=false;$("play").disabled=false}
-  setStatus("exportStatus","Export failed: "+err.message,"bad");
- }
+/* AUDIO UPLOAD */
+
+$("audioFile").addEventListener("change", () => {
+    if (recording) return;
+
+    clearResults();
+
+    if (audioURL) {
+        URL.revokeObjectURL(audioURL);
+    }
+
+    const file = $("audioFile").files[0];
+
+    audioURL = file
+        ? URL.createObjectURL(file)
+        : null;
+
+    audio.src = audioURL || "";
+    audio.load();
 });
+
+/* SCRIPT ANALYSIS */
+
+$("analyze").addEventListener("click", analyze);
+$("reset").addEventListener("click", clearResults);
+
+function analyze() {
+    if (recording) return;
+
+    stopPreview();
+
+    const words = wordsFromScript(
+        $("script").value
+    );
+
+    const duration = audioDuration();
+
+    if (!words.length) {
+        setStatus(
+            "reportStatus",
+            "Please enter a script.",
+            "bad"
+        );
+        return;
+    }
+
+    if (!duration) {
+        setStatus(
+            "reportStatus",
+            "Upload a valid audio file first.",
+            "bad"
+        );
+        return;
+    }
+
+    if (!imageMap.size) {
+        setStatus(
+            "reportStatus",
+            "Select your image folder first.",
+            "bad"
+        );
+        return;
+    }
+
+    segments = [];
+    missing = [];
+
+    for (let i = 0; i < words.length;) {
+        let match = null;
+        let length = 0;
+
+        for (
+            let n = Math.min(8, words.length - i);
+            n >= 1;
+            n--
+        ) {
+            const key = words
+                .slice(i, i + n)
+                .join(" ");
+
+            if (imageMap.has(key)) {
+                match = imageMap.get(key);
+                length = n;
+                break;
+            }
+        }
+
+        if (match) {
+            segments.push({
+                text: words.slice(i, i + length).join(" "),
+                image: match.img,
+
+                duration: length,
+                start: 0,
+                end: 0,
+
+                // Default image controls
+                scale: 1,
+                x: 0,
+                y: 0
+            });
+
+            i += length;
+
+        } else {
+            missing.push(words[i]);
+            i++;
+        }
+    }
+
+    const unique = [...new Set(missing)];
+
+    $("missingList").replaceChildren();
+
+    if (unique.length) {
+        unique.forEach(word => {
+            const li = document.createElement("li");
+
+            li.textContent = word + ".png";
+            $("missingList").append(li);
+        });
+
+        setStatus(
+            "reportStatus",
+            unique.length + " missing image names.",
+            "bad"
+        );
+
+    } else {
+        const li = document.createElement("li");
+        li.textContent = "All images found! ✅";
+        $("missingList").append(li);
+
+        setStatus(
+            "reportStatus",
+            "Success! All images matched.",
+            "good"
+        );
+    }
+
+    updateTimeline();
+    renderTimeline();
+
+    $("play").disabled = !segments.length;
+
+    $("export").disabled =
+        unique.length > 0 ||
+        !segments.length;
+
+    drawAt(0);
+}
+
+/* TIMING */
+
+function updateTimeline() {
+    const total = audioDuration();
+
+    const weight = segments.reduce(
+        (sum, segment) =>
+            sum + Math.max(0.01, segment.duration),
+        0
+    );
+
+    let position = 0;
+
+    segments.forEach(segment => {
+        segment.start = position;
+
+        position +=
+            total *
+            Math.max(0.01, segment.duration) /
+            weight;
+
+        segment.end = position;
+    });
+
+    if (segments.length) {
+        segments[segments.length - 1].end = total;
+    }
+
+    setStatus(
+        "durationInfo",
+        "Audio duration: " +
+        total.toFixed(2) +
+        " seconds."
+    );
+}
+
+/* TIMELINE CONTROLS */
+
+function createControl(labelText, value, min, max, step, onChange) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "control";
+
+    const label = document.createElement("label");
+    label.textContent = labelText;
+
+    const input = document.createElement("input");
+
+    input.type = "number";
+    input.value = value;
+    input.min = min;
+    input.max = max;
+    input.step = step;
+
+    input.addEventListener("change", () => {
+        let value = Number(input.value);
+
+        if (!Number.isFinite(value)) {
+            value = Number(min);
+        }
+
+        value = Math.max(
+            Number(min),
+            Math.min(Number(max), value)
+        );
+
+        input.value = value;
+        onChange(value);
+    });
+
+    wrapper.append(label, input);
+
+    return wrapper;
+}
+
+function renderTimeline() {
+    const container = $("segments");
+    container.replaceChildren();
+
+    segments.forEach(segment => {
+        const row = document.createElement("div");
+        row.className = "segment";
+
+        const img = document.createElement("img");
+        img.src = segment.image.src;
+
+        const info = document.createElement("div");
+
+        const name = document.createElement("strong");
+        name.textContent = segment.text;
+
+        const timing = document.createElement("small");
+        timing.textContent =
+            segment.start.toFixed(2) +
+            "s - " +
+            segment.end.toFixed(2) +
+            "s";
+
+        const controls = document.createElement("div");
+        controls.className = "controls";
+
+        controls.append(
+            createControl(
+                "Timing",
+                segment.duration,
+                0.05,
+                999,
+                0.1,
+                value => {
+                    segment.duration = value;
+                    updateTimeline();
+                    renderTimeline();
+                    drawAt(audio.currentTime || 0);
+                }
+            ),
+
+            createControl(
+                "Size",
+                segment.scale,
+                0.1,
+                5,
+                0.1,
+                value => {
+                    segment.scale = value;
+                    drawAt(audio.currentTime || 0);
+                }
+            ),
+
+            createControl(
+                "Horizontal",
+                segment.x,
+                -100,
+                100,
+                1,
+                value => {
+                    segment.x = value;
+                    drawAt(audio.currentTime || 0);
+                }
+            ),
+
+            createControl(
+                "Vertical",
+                segment.y,
+                -100,
+                100,
+                1,
+                value => {
+                    segment.y = value;
+                    drawAt(audio.currentTime || 0);
+                }
+            )
+        );
+
+        info.append(name, timing, controls);
+        row.append(img, info);
+
+        container.append(row);
+    });
+}
+
+/* PREVIEW */
+
+function frame() {
+    drawAt(audio.currentTime || 0);
+    updateClock();
+
+    if (playing) {
+        frameId = requestAnimationFrame(frame);
+    }
+}
+
+$("play").addEventListener("click", async () => {
+    if (!segments.length || recording) return;
+
+    stopPreview();
+
+    playing = true;
+
+    try {
+        await audio.play();
+
+        $("stop").disabled = false;
+        frame();
+
+    } catch (error) {
+        playing = false;
+
+        setStatus(
+            "exportStatus",
+            "Playback failed: " + error.message,
+            "bad"
+        );
+    }
+});
+
+$("stop").addEventListener("click", () => {
+    if (
+        recording &&
+        recorder &&
+        recorder.state === "recording"
+    ) {
+        recorder.stop();
+    } else {
+        stopPreview();
+    }
+});
+
+audio.addEventListener("ended", () => {
+    playing = false;
+
+    if (
+        recording &&
+        recorder &&
+        recorder.state === "recording"
+    ) {
+        recorder.stop();
+    } else {
+        stopPreview();
+    }
+});
+
+/* AUDIO RECORDING */
+
+async function ensureAudioGraph() {
+    if (audioContext) return;
+
+    audioContext = new (
+        window.AudioContext ||
+        window.webkitAudioContext
+    )();
+
+    audioSource =
+        audioContext.createMediaElementSource(audio);
+
+    audioDestination =
+        audioContext.createMediaStreamDestination();
+
+    audioSource.connect(audioDestination);
+    audioSource.connect(audioContext.destination);
+}
+
+/* VIDEO EXPORT */
+
+$("export").addEventListener("click", async () => {
+    if (
+        recording ||
+        missing.length ||
+        !segments.length
+    ) return;
+
+    if (!window.MediaRecorder || !canvas.captureStream) {
+        setStatus(
+            "exportStatus",
+            "Video recording is not supported in this browser.",
+            "bad"
+        );
+        return;
+    }
+
+    const mime = [
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+    ].find(type => MediaRecorder.isTypeSupported(type));
+
+    if (!mime) {
+        setStatus(
+            "exportStatus",
+            "WebM export is unavailable.",
+            "bad"
+        );
+        return;
+    }
+
+    let videoStream = null;
+
+    try {
+        stopPreview();
+
+        await ensureAudioGraph();
+        await audioContext.resume();
+
+        if (exportURL) {
+            URL.revokeObjectURL(exportURL);
+        }
+
+        $("download").hidden = true;
+        $("export").disabled = true;
+        $("play").disabled = true;
+
+        $("progress").value = 0;
+
+        drawAt(0);
+
+        videoStream = canvas.captureStream(30);
+
+        const stream = new MediaStream([
+            ...videoStream.getVideoTracks(),
+            ...audioDestination.stream.getAudioTracks()
+        ]);
+
+        const chunks = [];
+
+        recorder = new MediaRecorder(stream, {
+            mimeType: mime,
+            videoBitsPerSecond: 4000000
+        });
+
+        recorder.addEventListener("dataavailable", event => {
+            if (event.data.size) {
+                chunks.push(event.data);
+            }
+        });
+
+        recorder.addEventListener("stop", () => {
+            recording = false;
+            playing = false;
+
+            if (frameId !== null) {
+                cancelAnimationFrame(frameId);
+            }
+
+            frameId = null;
+            audio.pause();
+
+            videoStream.getTracks().forEach(
+                track => track.stop()
+            );
+
+            const blob = new Blob(chunks, {
+                type: mime
+            });
+
+            if (blob.size) {
+                exportURL = URL.createObjectURL(blob);
+
+                const link = $("download");
+
+                link.href = exportURL;
+                link.download = "EverWonder-Short.webm";
+                link.textContent = "⬇ Download Video";
+                link.hidden = false;
+
+                setStatus(
+                    "exportStatus",
+                    "Video created successfully!",
+                    "good"
+                );
+
+                $("progress").value = 100;
+
+            } else {
+                setStatus(
+                    "exportStatus",
+                    "No video data was recorded.",
+                    "bad"
+                );
+            }
+
+            $("export").disabled = false;
+            $("play").disabled = false;
+            $("stop").disabled = true;
+
+            drawAt(0);
+        }, { once: true });
+
+        recorder.addEventListener("error", event => {
+            setStatus(
+                "exportStatus",
+                "Recording error: " +
+                (event.error?.message || "Unknown error"),
+                "bad"
+            );
+        });
+
+        audio.currentTime = 0;
+
+        recorder.start(250);
+        recording = true;
+
+        $("stop").disabled = false;
+
+        setStatus(
+            "exportStatus",
+            "Recording video. Keep this tab open."
+        );
+
+        await audio.play();
+
+        function progressFrame() {
+            if (!recording) return;
+
+            $("progress").value = Math.min(
+                99,
+                100 * audio.currentTime / audioDuration()
+            );
+
+            drawAt(audio.currentTime);
+            updateClock();
+
+            frameId = requestAnimationFrame(progressFrame);
+        }
+
+        progressFrame();
+
+    } catch (error) {
+        if (
+            recorder &&
+            recorder.state === "recording"
+        ) {
+            recorder.stop();
+        } else {
+            recording = false;
+            $("export").disabled = false;
+            $("play").disabled = false;
+        }
+
+        setStatus(
+            "exportStatus",
+            "Export failed: " + error.message,
+            "bad"
+        );
+    }
+});
+
 })();
 </script>
+
 </body>
 </html>
