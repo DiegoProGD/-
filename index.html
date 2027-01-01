@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>EverWonder Auto Studio</title>
 
 <style>
@@ -43,7 +44,7 @@ header h1 {
 }
 
 header p {
-    margin: 5px 0;
+    margin: 6px 0 0;
     color: #dce7fa;
 }
 
@@ -74,14 +75,8 @@ label {
 
 input[type="file"],
 textarea,
-input[type="number"],
-input[type="range"] {
-    width: 100%;
-}
-
-input[type="file"],
-textarea,
 input[type="number"] {
+    width: 100%;
     background: #101a2b;
     border: 1px solid #53637b;
     border-radius: 8px;
@@ -105,14 +100,14 @@ button {
     cursor: pointer;
 }
 
-button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
 button.secondary {
     background: #394e70;
     color: white;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
 }
 
 button:focus-visible,
@@ -265,7 +260,7 @@ progress {
 
 <header>
     <h1>EverWonder Auto Studio 🎬</h1>
-    <p>Turn your script and drawings into a video.</p>
+    <p>Turn your narration and drawings into a Short.</p>
 </header>
 
 <main>
@@ -273,7 +268,7 @@ progress {
 <section class="card">
     <h2>1. Upload Narration</h2>
 
-    <label for="audioFile">TTS Audio</label>
+    <label for="audioFile">TTS Audio File</label>
     <input id="audioFile" type="file" accept="audio/*">
 
     <audio id="audio" controls preload="metadata"></audio>
@@ -293,15 +288,17 @@ progress {
 
     <label for="folder">Select your everwonderyay folder</label>
 
-    <input id="folder"
-    type="file"
-    webkitdirectory
-    directory
-    multiple
-    accept="image/*">
+    <input
+        id="folder"
+        type="file"
+        webkitdirectory
+        directory
+        multiple
+        accept="image/*"
+    >
 
     <p class="hint">
-        Images can have different dimensions.
+        Images can have different resolutions and dimensions.
         The editor will automatically fit them into the video.
     </p>
 
@@ -310,7 +307,10 @@ progress {
     </div>
 
     <div class="row">
-        <button id="analyze" type="button">Analyze Script</button>
+        <button id="analyze" type="button">
+            🔍 Analyze Script
+        </button>
+
         <button id="reset" class="secondary" type="button">
             Clear Results
         </button>
@@ -337,8 +337,7 @@ progress {
     <h2>5. Image Timeline</h2>
 
     <p class="hint">
-        Adjust each image's timing, size, and position.
-        Changes appear in the preview.
+        Adjust each drawing's timing, size, and position.
     </p>
 
     <div id="segments">
@@ -353,11 +352,21 @@ progress {
 <section class="card preview">
     <h2>6. Video Preview</h2>
 
-    <canvas id="canvas" width="540" height="960"></canvas>
+    <canvas
+        id="canvas"
+        width="540"
+        height="960"
+        aria-label="Vertical video preview"
+    ></canvas>
 
     <div class="row">
-        <button id="play" disabled>▶ Preview</button>
-        <button id="stop" class="secondary" disabled>■ Stop</button>
+        <button id="play" type="button" disabled>
+            ▶ Preview
+        </button>
+
+        <button id="stop" class="secondary" type="button" disabled>
+            ■ Stop
+        </button>
     </div>
 
     <div id="timeInfo">0:00 / 0:00</div>
@@ -369,21 +378,24 @@ progress {
     <h2>7. Export Video</h2>
 
     <p class="hint">
-        Export your video as a vertical WebM file with narration.
-        Keep this browser tab open during export.
+        The editor tries MP4 first. If your browser cannot record MP4,
+        it automatically exports WebM instead.
+        Keep this tab open during export.
     </p>
 
-    <button id="export" disabled>
+    <button id="export" type="button" disabled>
         🎬 Generate Video
     </button>
 
     <progress id="progress" max="100" value="0"></progress>
 
-    <div id="exportStatus" class="status">
+    <div id="exportStatus" class="status" aria-live="polite">
         Ready when all images are found.
     </div>
 
-    <a id="download" hidden>Download Video</a>
+    <a id="download" hidden>
+        Download Video
+    </a>
 </section>
 
 </main>
@@ -420,6 +432,12 @@ let recorder = null;
 let audioContext = null;
 let audioSource = null;
 let audioDestination = null;
+
+const VIDEO_BACKGROUND = "#747474";
+const BORDER_COLOR = "#000052";
+const BORDER_WIDTH = 12;
+
+/* UTILITIES */
 
 function normalize(text) {
     return text
@@ -462,9 +480,31 @@ function cleanupImages() {
     imageMap.clear();
 }
 
-function drawPlaceholder() {
-    ctx.fillStyle = "#747474";
+/* DRAWING */
+
+function drawBackground() {
+    ctx.fillStyle = VIDEO_BACKGROUND;
     ctx.fillRect(0, 0, W, H);
+}
+
+function drawBorder() {
+    ctx.save();
+
+    ctx.strokeStyle = BORDER_COLOR;
+    ctx.lineWidth = BORDER_WIDTH;
+
+    ctx.strokeRect(
+        BORDER_WIDTH / 2,
+        BORDER_WIDTH / 2,
+        W - BORDER_WIDTH,
+        H - BORDER_WIDTH
+    );
+
+    ctx.restore();
+}
+
+function drawPlaceholder() {
+    drawBackground();
 
     ctx.fillStyle = "white";
     ctx.textAlign = "center";
@@ -474,6 +514,8 @@ function drawPlaceholder() {
 
     ctx.font = "24px Arial";
     ctx.fillText("Auto Studio", W / 2, H / 2 + 28);
+
+    drawBorder();
 }
 
 function segmentAt(time) {
@@ -484,20 +526,8 @@ function segmentAt(time) {
     ) || segments[segments.length - 1];
 }
 
-/*
- AUTOMATIC IMAGE FITTING
-
- Images are resized while preserving their aspect ratio.
-
- Each segment also has its own:
- - scale
- - x position
- - y position
-*/
-
 function drawAt(time) {
-    ctx.fillStyle = "#747474";
-    ctx.fillRect(0, 0, W, H);
+    drawBackground();
 
     const segment = segmentAt(time);
 
@@ -511,25 +541,24 @@ function drawAt(time) {
     const originalWidth = img.naturalWidth;
     const originalHeight = img.naturalHeight;
 
-    if (!originalWidth || !originalHeight) return;
+    if (!originalWidth || !originalHeight) {
+        drawBorder();
+        return;
+    }
 
-    // Maximum space for the image
     const maxWidth = W * 0.80;
     const maxHeight = H * 0.75;
 
-    // Preserve original aspect ratio
     const fitScale = Math.min(
         maxWidth / originalWidth,
         maxHeight / originalHeight
     );
 
-    // User-adjustable scale
     const finalScale = fitScale * segment.scale;
 
     const newWidth = originalWidth * finalScale;
     const newHeight = originalHeight * finalScale;
 
-    // Center image and apply position offsets
     const x =
         (W - newWidth) / 2 +
         segment.x * W / 100;
@@ -548,6 +577,8 @@ function drawAt(time) {
         newWidth,
         newHeight
     );
+
+    drawBorder();
 }
 
 function updateClock() {
@@ -634,13 +665,17 @@ $("folder").addEventListener("change", async event => {
             });
 
             imageMap.set(key, {
+                key,
                 file,
                 img,
                 url
             });
 
         } catch (error) {
-            console.warn("Could not load image:", file.name);
+            console.warn(
+                "Could not load image:",
+                file.name
+            );
         }
     }
 
@@ -746,7 +781,6 @@ function analyze() {
                 start: 0,
                 end: 0,
 
-                // Default image controls
                 scale: 1,
                 x: 0,
                 y: 0
@@ -780,6 +814,7 @@ function analyze() {
 
     } else {
         const li = document.createElement("li");
+
         li.textContent = "All images found! ✅";
         $("missingList").append(li);
 
@@ -834,13 +869,20 @@ function updateTimeline() {
         "durationInfo",
         "Audio duration: " +
         total.toFixed(2) +
-        " seconds."
+        " seconds. Timing is estimated."
     );
 }
 
 /* TIMELINE CONTROLS */
 
-function createControl(labelText, value, min, max, step, onChange) {
+function createControl(
+    labelText,
+    value,
+    min,
+    max,
+    step,
+    onChange
+) {
     const wrapper = document.createElement("div");
     wrapper.className = "control";
 
@@ -893,6 +935,7 @@ function renderTimeline() {
         name.textContent = segment.text;
 
         const timing = document.createElement("small");
+
         timing.textContent =
             segment.start.toFixed(2) +
             "s - " +
@@ -911,8 +954,10 @@ function renderTimeline() {
                 0.1,
                 value => {
                     segment.duration = value;
+
                     updateTimeline();
                     renderTimeline();
+
                     drawAt(audio.currentTime || 0);
                 }
             ),
@@ -1003,6 +1048,7 @@ $("stop").addEventListener("click", () => {
         recorder.state === "recording"
     ) {
         recorder.stop();
+
     } else {
         stopPreview();
     }
@@ -1017,6 +1063,7 @@ audio.addEventListener("ended", () => {
         recorder.state === "recording"
     ) {
         recorder.stop();
+
     } else {
         stopPreview();
     }
@@ -1042,7 +1089,7 @@ async function ensureAudioGraph() {
     audioSource.connect(audioContext.destination);
 }
 
-/* VIDEO EXPORT */
+/* MP4 FIRST, WEBM FALLBACK */
 
 $("export").addEventListener("click", async () => {
     if (
@@ -1061,6 +1108,8 @@ $("export").addEventListener("click", async () => {
     }
 
     const mime = [
+        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+        "video/mp4",
         "video/webm;codecs=vp9,opus",
         "video/webm;codecs=vp8,opus",
         "video/webm"
@@ -1069,11 +1118,13 @@ $("export").addEventListener("click", async () => {
     if (!mime) {
         setStatus(
             "exportStatus",
-            "WebM export is unavailable.",
+            "This browser cannot record MP4 or WebM.",
             "bad"
         );
         return;
     }
+
+    const isMP4 = mime.startsWith("video/mp4");
 
     let videoStream = null;
 
@@ -1140,13 +1191,22 @@ $("export").addEventListener("click", async () => {
                 const link = $("download");
 
                 link.href = exportURL;
-                link.download = "EverWonder-Short.webm";
-                link.textContent = "⬇ Download Video";
+
+                link.download = isMP4
+                    ? "EverWonder-Short.mp4"
+                    : "EverWonder-Short.webm";
+
+                link.textContent = isMP4
+                    ? "⬇ Download MP4"
+                    : "⬇ Download WebM";
+
                 link.hidden = false;
 
                 setStatus(
                     "exportStatus",
-                    "Video created successfully!",
+                    isMP4
+                        ? "MP4 video created successfully!"
+                        : "MP4 unavailable. WebM video created successfully!",
                     "good"
                 );
 
@@ -1165,6 +1225,7 @@ $("export").addEventListener("click", async () => {
             $("stop").disabled = true;
 
             drawAt(0);
+
         }, { once: true });
 
         recorder.addEventListener("error", event => {
@@ -1185,7 +1246,9 @@ $("export").addEventListener("click", async () => {
 
         setStatus(
             "exportStatus",
-            "Recording video. Keep this tab open."
+            isMP4
+                ? "Recording MP4. Keep this tab open."
+                : "MP4 unavailable. Recording WebM."
         );
 
         await audio.play();
@@ -1212,6 +1275,7 @@ $("export").addEventListener("click", async () => {
             recorder.state === "recording"
         ) {
             recorder.stop();
+
         } else {
             recording = false;
             $("export").disabled = false;
