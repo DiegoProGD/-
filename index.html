@@ -85,6 +85,16 @@ input[type="number"] {
     font: inherit;
 }
 
+input[type="color"] {
+    width: 100%;
+    height: 42px;
+    cursor: pointer;
+    border: 1px solid #53637b;
+    border-radius: 8px;
+    background: #101a2b;
+    padding: 4px;
+}
+
 textarea {
     min-height: 170px;
     resize: vertical;
@@ -299,7 +309,7 @@ progress {
 
     <p class="hint">
         Images can have different resolutions and dimensions.
-        The editor will automatically fit them into the video.
+        The editor automatically fits them into the video.
     </p>
 
     <div id="folderStatus" class="status">
@@ -337,7 +347,7 @@ progress {
     <h2>5. Image Timeline</h2>
 
     <p class="hint">
-        Adjust each drawing's timing, size, and position.
+        Adjust each drawing's timing, size, position, and background color.
     </p>
 
     <div id="segments">
@@ -482,8 +492,8 @@ function cleanupImages() {
 
 /* DRAWING */
 
-function drawBackground() {
-    ctx.fillStyle = VIDEO_BACKGROUND;
+function drawBackground(color = VIDEO_BACKGROUND) {
+    ctx.fillStyle = color;
     ctx.fillRect(0, 0, W, H);
 }
 
@@ -527,14 +537,15 @@ function segmentAt(time) {
 }
 
 function drawAt(time) {
-    drawBackground();
-
     const segment = segmentAt(time);
 
     if (!segment) {
         drawPlaceholder();
         return;
     }
+
+    // Draw this image's individual background color
+    drawBackground(segment.background);
 
     const img = segment.image;
 
@@ -783,7 +794,10 @@ function analyze() {
 
                 scale: 1,
                 x: 0,
-                y: 0
+                y: 0,
+
+                // Individual background color
+                background: "#747474"
             });
 
             i += length;
@@ -998,6 +1012,29 @@ function renderTimeline() {
                 }
             )
         );
+
+        // Background color picker
+        const backgroundControl = document.createElement("div");
+        backgroundControl.className = "control";
+
+        const backgroundLabel = document.createElement("label");
+        backgroundLabel.textContent = "Background Color";
+
+        const backgroundInput = document.createElement("input");
+        backgroundInput.type = "color";
+        backgroundInput.value = segment.background;
+
+        backgroundInput.addEventListener("input", () => {
+            segment.background = backgroundInput.value;
+            drawAt(audio.currentTime || 0);
+        });
+
+        backgroundControl.append(
+            backgroundLabel,
+            backgroundInput
+        );
+
+        controls.append(backgroundControl);
 
         info.append(name, timing, controls);
         row.append(img, info);
